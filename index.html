@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurnoApp — Gestión de Turnos</title>
+  <meta name="description" content="Sistema profesional de gestión de turnos. Administre colas, llame turnos, y monitoree estadísticas en tiempo real." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sidebar navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <span class="brand-name">TurnoApp</span>
+    </div>
+
+    <div class="nav-section-label">Menu</div>
+    <ul class="nav-links">
+      <li>
+        <a href="#" class="nav-link active" data-view="admin" id="nav-admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Panel Admin</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-view="kiosk" id="nav-kiosk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Kiosko</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-view="display" id="nav-display">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Pantalla</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="nav-link" data-view="stats" id="nav-stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Estadísticas</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section-label">Configuración</div>
+    <ul class="nav-links">
+      <li>
+        <a href="#" class="nav-link" id="nav-settings" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M4.93 4.93a10 10 0 0 0 14.14 14.14"/></svg>
+          <span>Servicios</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="status-dot active"></div>
+      <span class="status-text">Sistema activo</span>
+    </div>
+  </nav>
+
+  <!-- Mobile top bar -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="topbar-title" id="topbarTitle">Panel Admin</span>
+    <div class="topbar-badge">
+      <span id="topbarBadge">0</span> en cola
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- ───────────────── ADMIN VIEW ───────────────── -->
+    <section class="view active" id="view-admin">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Panel de Administración</h1>
+          <p class="view-subtitle" id="adminDate"></p>
+        </div>
+        <button class="btn btn-primary" id="callNextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Llamar siguiente
+        </button>
+      </div>
+
+      <!-- Current Turn Banner -->
+      <div class="current-turn-banner" id="currentTurnBanner">
+        <div class="ct-label">Turno en atención</div>
+        <div class="ct-number" id="ctNumber">—</div>
+        <div class="ct-service" id="ctService">Sin turno activo</div>
+        <div class="ct-actions">
+          <button class="btn btn-success" id="btnAttended" disabled>✓ Atendido</button>
+          <button class="btn btn-danger" id="btnCancel" disabled>✗ Cancelar</button>
+          <button class="btn btn-outline" id="btnRecall" disabled>↩ Re-llamar</button>
+        </div>
+      </div>
+
+      <!-- Queue cards per service -->
+      <div class="queue-grid" id="queueGrid">
+        <!-- Generated by JS -->
+      </div>
+    </section>
+
+    <!-- ───────────────── KIOSK VIEW ───────────────── -->
+    <section class="view" id="view-kiosk">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Emisión de Turnos</h1>
+          <p class="view-subtitle">Toque un servicio para obtener su turno</p>
+        </div>
+      </div>
+
+      <div class="kiosk-grid" id="kioskGrid">
+        <!-- Generated by JS -->
+      </div>
+
+      <!-- Ticket modal -->
+      <div class="modal-overlay" id="ticketModal">
+        <div class="ticket-card">
+          <div class="ticket-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Su Turno
+          </div>
+          <div class="ticket-number" id="ticketNumber">A-001</div>
+          <div class="ticket-service" id="ticketService">Caja General</div>
+          <div class="ticket-meta">
+            <div class="ticket-meta-item">
+              <span class="ticket-meta-label">Hora</span>
+              <span class="ticket-meta-value" id="ticketTime">—</span>
+            </div>
+            <div class="ticket-meta-item">
+              <span class="ticket-meta-label">Personas antes</span>
+              <span class="ticket-meta-value" id="ticketAhead">—</span>
+            </div>
+            <div class="ticket-meta-item">
+              <span class="ticket-meta-label">Espera est.</span>
+              <span class="ticket-meta-value" id="ticketWait">—</span>
+            </div>
+          </div>
+          <p class="ticket-instruction">Por favor espere a ser llamado</p>
+          <button class="btn btn-primary btn-full" id="ticketClose">Aceptar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────── DISPLAY VIEW ───────────────── -->
+    <section class="view" id="view-display">
+      <div class="display-screen">
+        <div class="display-header">
+          <span class="display-logo">TurnoApp</span>
+          <span class="display-clock" id="displayClock">00:00:00</span>
+        </div>
+
+        <div class="display-body">
+          <div class="display-current">
+            <div class="display-label">Atendiendo ahora</div>
+            <div class="display-big-number" id="displayNumber">---</div>
+            <div class="display-service-name" id="displayServiceName">Esperando próximo turno</div>
+          </div>
+
+          <div class="display-queue">
+            <div class="display-queue-title">En espera</div>
+            <div class="display-queue-list" id="displayQueue">
+              <div class="display-queue-empty">Sin turnos en cola</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="display-ticker">
+          <span id="displayTicker">Bienvenido al sistema de turnos — Por favor saque su turno en el kiosko —</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────── STATS VIEW ───────────────── -->
+    <section class="view" id="view-stats">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Estadísticas del Día</h1>
+          <p class="view-subtitle" id="statsDate"></p>
+        </div>
+        <button class="btn btn-outline" id="resetDayBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+          Reiniciar día
+        </button>
+      </div>
+
+      <div class="stats-cards">
+        <div class="stat-card indigo">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Turnos emitidos</div>
+        </div>
+        <div class="stat-card emerald">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-value" id="statAttended">0</div>
+          <div class="stat-label">Atendidos</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-value" id="statAvgWait">0 min</div>
+          <div class="stat-label">Espera promedio</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <div class="stat-value" id="statCancelled">0</div>
+          <div class="stat-label">Cancelados</div>
+        </div>
+      </div>
+
+      <!-- Activity Chart -->
+      <div class="chart-card">
+        <div class="chart-title">Actividad por hora</div>
+        <div class="chart-container">
+          <canvas id="activityChart" width="800" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Service breakdown -->
+      <div class="service-breakdown">
+        <div class="breakdown-title">Resumen por servicio</div>
+        <div class="breakdown-list" id="breakdownList">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────── SETTINGS VIEW ───────────────── -->
+    <section class="view" id="view-settings">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Gestión de Servicios</h1>
+          <p class="view-subtitle">Configure los servicios disponibles para turnos</p>
+        </div>
+        <button class="btn btn-primary" id="addServiceBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuevo servicio
+        </button>
+      </div>
+
+      <div class="services-list" id="servicesList">
+        <!-- Generated by JS -->
+      </div>
+
+      <!-- Add/Edit service modal -->
+      <div class="modal-overlay" id="serviceModal">
+        <div class="modal-card">
+          <div class="modal-card-header">
+            <h2 id="serviceModalTitle">Nuevo Servicio</h2>
+            <button class="modal-close" id="serviceModalClose">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">Nombre del servicio</label>
+              <input type="text" class="form-input" id="serviceName" placeholder="Ej: Caja General" maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prefijo del turno</label>
+              <input type="text" class="form-input" id="servicePrefix" placeholder="Ej: A" maxlength="3" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Color</label>
+              <div class="color-picker" id="colorPicker">
+                <button class="color-opt active" data-color="#6366f1" style="background:#6366f1" title="Índigo"></button>
+                <button class="color-opt" data-color="#10b981" style="background:#10b981" title="Esmeralda"></button>
+                <button class="color-opt" data-color="#f59e0b" style="background:#f59e0b" title="Ámbar"></button>
+                <button class="color-opt" data-color="#ef4444" style="background:#ef4444" title="Rojo"></button>
+                <button class="color-opt" data-color="#3b82f6" style="background:#3b82f6" title="Azul"></button>
+                <button class="color-opt" data-color="#8b5cf6" style="background:#8b5cf6" title="Violeta"></button>
+                <button class="color-opt" data-color="#14b8a6" style="background:#14b8a6" title="Teal"></button>
+                <button class="color-opt" data-color="#f97316" style="background:#f97316" title="Naranja"></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tiempo estimado por turno (minutos)</label>
+              <input type="number" class="form-input" id="serviceTime" min="1" max="60" value="5" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" id="serviceModalCancel">Cancelar</button>
+            <button class="btn btn-primary" id="saveServiceBtn">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Overlay for sidebar mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
