@@ -318,23 +318,27 @@ function renderDisplay() {
   }
 }
 
-// ─── Render — Stats ──────────────────────────────
-function renderStats() {
+// ─── Stats — Computation (pure, no DOM) ─────────
+function computeStats() {
   const attended = state.history.filter(t => t.attended);
   const cancelled = state.history.filter(t => t.cancelled);
   const allIssued = state.history.length + totalQueue() + (state.currentTurn ? 1 : 0);
-
-  document.getElementById('statTotal').textContent = allIssued;
-  document.getElementById('statAttended').textContent = attended.length;
-  document.getElementById('statCancelled').textContent = cancelled.length;
-
   const avgWait = attended.length > 0
     ? Math.round(attended.reduce((acc, t) => {
         const wait = t.finishTime ? (t.finishTime - t.timestamp) / 60000 : 0;
         return acc + wait;
       }, 0) / attended.length)
     : 0;
+  return { attended: attended.length, cancelled: cancelled.length, allIssued, avgWait };
+}
 
+// ─── Render — Stats ──────────────────────────────
+function renderStats() {
+  const { attended, cancelled, allIssued, avgWait } = computeStats();
+
+  document.getElementById('statTotal').textContent = allIssued;
+  document.getElementById('statAttended').textContent = attended;
+  document.getElementById('statCancelled').textContent = cancelled;
   document.getElementById('statAvgWait').textContent = `${avgWait} min`;
 
   const now = new Date();
@@ -499,6 +503,10 @@ function saveService() {
 
   if (!name) { showToast('Ingrese un nombre de servicio', 'error'); return; }
   if (!prefix) { showToast('Ingrese un prefijo', 'error'); return; }
+
+  // Validar unicidad del prefijo
+  const duplicate = state.services.find(s => s.prefix === prefix && s.id !== state.editingServiceId);
+  if (duplicate) { showToast(`El prefijo "${prefix}" ya está en uso por "${duplicate.name}"`, 'error'); return; }
 
   if (state.editingServiceId !== null) {
     const svc = state.services.find(s => s.id === state.editingServiceId);
